@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Decode animated GIFs into resized RGB frames."""
 
-from PIL import Image, ImageSequence
+from PIL import Image, ImageOps, ImageSequence
 
 
 def load_gif(path, max_width: int, max_height: int, background: tuple[int, int, int]):
@@ -11,7 +11,7 @@ def load_gif(path, max_width: int, max_height: int, background: tuple[int, int, 
     with Image.open(path) as gif:
         for frame in ImageSequence.Iterator(gif):
             image = frame.convert("RGBA").copy()
-            image.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
+            image = ImageOps.contain(image, (max_width, max_height), Image.Resampling.LANCZOS)
             canvas = Image.new("RGBA", image.size, (*background, 255))
             image = Image.alpha_composite(canvas, image).convert("RGB")
             duration = frame.info.get("duration", gif.info.get("duration", 100))

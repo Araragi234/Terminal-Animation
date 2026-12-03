@@ -12,6 +12,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from engine.settings import animation_scale, load_settings, save_settings
 from engine.settings import get_default_animation, set_default_animation, clear_default_animation, get_gif_dir
 
 GIF_DIR = get_gif_dir()
@@ -199,6 +200,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command")
 
+    scale = subparsers.add_parser("scale", help="show or set the animation scale (default 2)")
+    scale.add_argument("factor", type=float, nargs="?", help="multiplier from 0.25 to 8")
+
     importer = subparsers.add_parser(
         "import", aliases=["ta-import"],
         help="import GIF file(s) into your personal animation library",
@@ -261,6 +265,15 @@ def main(argv: list[str] | None = None) -> int:
     command = aliases.get(args.command, args.command)
     if command in (None, "help"):
         parser.print_help()
+        return 0
+    if command == "scale":
+        if args.factor is not None:
+            if not 0.25 <= args.factor <= 8:
+                parser.error("scale must be between 0.25 and 8")
+            settings = load_settings()
+            settings["scale"] = args.factor
+            save_settings(settings)
+        print(f"Animation scale: {animation_scale():g}x")
         return 0
     if command == "import":
         count = import_gifs(args.files)

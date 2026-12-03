@@ -81,3 +81,10 @@ def clear_default_animation() -> None:
     settings = load_settings()
     settings.pop("default_animation", None)
     save_settings(settings)
+
+
+def animation_scale() -> float:
+    value = load_settings().get("scale", 2)
+    if type(value) in (float, int) and 0.25 <= value <= 8:
+        return float(value)
+    return 2.0

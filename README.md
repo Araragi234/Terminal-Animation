@@ -73,6 +73,18 @@ ta-clear-default
 
 The detailed command list comes from the Python command parser, rather than a separately maintained help string. New manager subcommands automatically appear in `ta-help` when registered in `manage_animations.py`.
 
+### Animation size
+
+The default 2× scale uses an 82 × 76 pixel canvas (82 columns by 38 terminal rows). Smaller windows reduce the effective scale to leave space for the Fastfetch modules and shell prompt. GIFs keep their aspect ratio.
+
+Run `ta-manager scale` to show the saved scale. Set a multiplier between 0.25 and 8, then run Fastfetch to apply it in the current managed Bash session:
+
+```bash
+ta-manager scale 1.5 && fastfetch
+```
+
+Use `1` for the original size. After changing the terminal width, run `fastfetch` again to position the animation in the new layout. The animated layout applies to a plain interactive `fastfetch` invocation. Commands with explicit options or redirected output use Fastfetch's own layout.
+
 ## Configuration and files
 
 - Settings: `${XDG_CONFIG_HOME:-~/.config}/terminal-animations/settings.json`
